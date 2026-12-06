@@ -34,7 +34,7 @@ jobs:
           pytest -v application/tests/
       
       - name: SonarQube Analysis 
-        uses: SonarSource/sonarqube-scan-action@8.5.1
+        uses: SonarSource/sonarqube-scan-action@v5
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
