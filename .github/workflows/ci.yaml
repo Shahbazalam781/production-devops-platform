@@ -19,10 +19,13 @@ jobs:
    
     steps:
       - name: Checkout Source Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
+        with:
+          python-version: 3.12
+
 
       - name: Install Dependencies 
         run: |
@@ -34,7 +37,7 @@ jobs:
           pytest -v application/tests/
       
       - name: SonarQube Analysis 
-        uses: SonarSource/sonarqube-scan-action@v5
+        uses: SonarSource/sonarqube-scan-action@v6
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
@@ -47,7 +50,7 @@ jobs:
         with:
           scan-type: fs
           scan-ref: .
-          scanner: vuln
+          scanners: vuln
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: '1'
@@ -60,4 +63,4 @@ jobs:
           vuln-type: os,library
           severity: HIGH,CRITICAL
           ignore-unfixed: true
-          exit_code: '1'
+          exit-code: '1'
