@@ -59,7 +59,7 @@ jobs:
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: image
-          scan-ref: flask-app:${{ github.sha }}
+          image-ref: flask-app:${{ github.sha }}
           vuln-type: os,library
           severity: HIGH,CRITICAL
           ignore-unfixed: true
