@@ -1,4 +1,4 @@
-name: Flash Application CI 
+name: Flask Application CI 
 # Trigger the work flow on push or pull request events 
 on:
   push:
@@ -11,7 +11,8 @@ on:
 
 # Default Permission for the workflow
 permissions:
-  contents: read    
+  contents: read
+  id-token: write    
 
 jobs: 
   build-and-test:
@@ -24,8 +25,7 @@ jobs:
       - name: Install Python
         uses: actions/setup-python@v6
         with:
-          python-version: 3.12
-
+          python-version: 3.14
 
       - name: Install Dependencies 
         run: |
@@ -64,3 +64,26 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: '1'
+
+      - name: Configure AWS Credentials
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: {{variables.AWS_ROLE_ARN}}
+          aws-region: us-east-1
+
+      - name: Login to Amazon ECR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Tag Docker Image for ECR 
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          docker tag flask-app:${{ github.sha }} \
+          ${{ steps.login-ecr.outputs.registry }}/production-devops-platform:${{ github.sha }}
+
+      - name: Push Docker Image to ECR 
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          docker push ${{ steps.login-ecr.outputs.registry }}/production-devops-platform:${{ github.sha }}
