@@ -2,20 +2,20 @@ pipeline {
     agent any
 
     stages{
-        stage(Checkout) {
+        stage('Checkout') {
             steps {
                 echo 'Checkout Project Source Code'
                 checkout scm
             }
         }
-        stage(Project Information){
+        stage('Project Information'){
             steps {
                 echo 'Production DevOps Platform'
                 sh 'pwd'
                 sh 'ls -la'
             }
         }
-        stage(Verify Application) {
+        stage('Verify Application') {
             steps {
                 echo 'Checkout Flask Application Files'
                 sh 'ls -l applications/app/'
