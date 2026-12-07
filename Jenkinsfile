@@ -18,9 +18,9 @@ pipeline {
         stage('Verify Application') {
             steps {
                 echo 'Checkout Flask Application Files'
-                sh 'ls -l applications/app/'
-                sh 'ls -l applications/tests/'
-                sh 'cat applications/requirements.txt'
+                sh 'ls -l application/app/'
+                sh 'ls -l application/tests/'
+                sh 'cat application/requirements.txt'
 
             }
         }
