@@ -119,7 +119,7 @@ jobs:
 
           curl -f -X POST \
             -u "$JENKINS_USERNAME:$JENKINS_API_TOKEN" \
-            "$JENKINS_URL/job/deploy-production/buildWithParameters" \
+            "$JENKINS_URL/job/production-devops-platform/buildWithParameters" \
             --data-urlencode "IMAGE_DIGEST=$IMAGE_DIGEST"
 
           echo "Jenkins deployment triggered successfully"
