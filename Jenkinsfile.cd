@@ -52,8 +52,8 @@ pipeline {
                 echo 'Checking Docker Version'
                 sh 'docker --version'
                 sh  'docker info'
+                }
             }
-        }
 
         }
 
