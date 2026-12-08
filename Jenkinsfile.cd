@@ -1,0 +1,52 @@
+pipeline {
+    agent any
+
+    options {
+        skipDefaultCheckout()
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                echo 'Checking out Deployment project'
+                checkout scm
+            }
+        }
+
+        stage('Project Information') {
+            steps{
+                echo 'Production DevOps Platform - Deployment Pipeline'
+                sh 'pwd'
+                sh 'ls -la'
+            }
+        }
+
+        stage('Verify Application') {
+            steps {
+                echo 'Verify Application Files'
+                sh 'ls -l application/app'
+                sh 'ls -l application/tests' 
+            }
+        }
+
+        
+        stage('Validate Deployment Parameters') {
+            steps {
+                script {
+                    if (!(params.IMAGE_DIGEST ==~ /^sha256:[a-fA-F0-9]{64}$/)) {
+                        error('Invalid ECR image digest')
+                    }
+
+                    if (!(params.ENVIRONMENT in ['staging', 'production'])) {
+                        error('Invalid deployment environment')
+                    }
+
+                    echo "Image Digest: ${params.IMAGE_DIGEST}"
+                    echo "Target Environment: ${params.ENVIRONMENT}"
+                    echo "Deployment parameters validated successfully"
+                }
+            }
+        }
+
+    }
+}
