@@ -96,6 +96,15 @@ pipeline {
             }
         }
 
+        stage('Cleanup Previous Container (if exist)') {
+            steps{
+                echo 'cleaning up previous Test COntainer if exist'
+                sh '''
+                    docker rm -f flask-test || true
+                '''
+            }
+        }
+        
         stage('Run Docker Container') {
             steps {
                 echo 'Starting Flask Application Container'
