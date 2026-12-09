@@ -104,7 +104,7 @@ pipeline {
                 '''
             }
         }
-        
+
         stage('Run Docker Container') {
             steps {
                 echo 'Starting Flask Application Container'
@@ -129,6 +129,16 @@ pipeline {
                     curl --fail http://localhost:5000/health
                 '''
             }
+        }
+    }
+    
+    post {
+        always {
+                echo 'Removing Test Container'
+
+                sh '''
+                    docker rm -f flask-test || true
+               '''
         }
     }
 }
