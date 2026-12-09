@@ -47,13 +47,28 @@ pipeline {
                 }
             }
         }
-        stage('Docker Version') {
+        stage('Verify Docker') {
             steps {
                 echo 'Checking Docker Version'
                 sh 'docker --version'
                 sh  'docker info'
             }
         }
+
+        stage('Authentication With Amazon ECR') {
+            steps {
+                echo 'Authenticating Docker With Amazon ECR'
+
+                sh '''
+                    aws ecr get-login-password \
+                    --region $AWS_REGION | docker login \
+                    --username AWS \
+                    --password-stdin \
+                    $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
+                '''
+            }
+        }
+
 
     }
 }
