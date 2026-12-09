@@ -95,5 +95,20 @@ pipeline {
                 }
             }
         }
+
+        stage('Run Docker Container') {
+            steps {
+                echo 'Starting Flask Application Container'
+
+                withEnv(["IMAGE_DIGEST=${params.IMAGE_DIGEST}"]) {
+                    sh '''
+                        docker run -d \
+                        -p 5000:5000 \
+                        --name flask-test \
+                        $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY@$IMAGE_DIGEST
+                    '''
+                }
+            }
+        }
     }
 }
