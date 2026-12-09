@@ -110,5 +110,16 @@ pipeline {
                 }
             }
         }
+
+        stage('Application Health Check') {
+            steps {
+                echo 'Checking Application Health'
+
+                sh '''
+                    sleep 10
+                    curl --fail http://localhost:5000/health
+                '''
+            }
+        }
     }
 }
