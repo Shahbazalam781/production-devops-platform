@@ -83,5 +83,17 @@ pipeline {
             }
         }
 
+        stage('Verify Pulled Image') {
+            steps {
+                echo 'Verifying Downloaded Docker Image'
+
+                withEnv(["IMAGE_DIGEST=${params.IMAGE_DIGEST}"]) {
+                    sh '''
+                        docker image inspect \
+                        $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY@$IMAGE_DIGEST
+                    '''
+                }
+            }
+        }
     }
 }
