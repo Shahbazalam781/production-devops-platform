@@ -69,6 +69,19 @@ pipeline {
             }
         }
 
+        stage('Pull Docker Image from ECR') {
+            steps {
+                echo 'Pulling Docker Image from Amazon ECR'
+
+                withEnv(["IMAGE_DIGEST=${params.IMAGE_DIGEST}"]) {
+
+                    sh '''
+                       docker pull \
+                       $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY@$IMAGE_DIGEST
+                    '''
+                }
+            }
+        }
 
     }
 }
