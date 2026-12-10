@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    environmet {
+        CONTAINER_NAME = "${params.ENVIRONMENT == 'production' ? 'flask-production' : 'flask-staging'}"
+    }
+
     options {
         skipDefaultCheckout()
     }
@@ -100,7 +104,7 @@ pipeline {
             steps{
                 echo 'cleaning up previous Test COntainer if exist'
                 sh '''
-                    docker rm -f flask-test || true
+                    docker rm -f $CONTAINER_NAME || true
                 '''
             }
         }
@@ -113,7 +117,7 @@ pipeline {
                     sh '''
                         docker run -d \
                         -p 5000:5000 \
-                        --name flask-test \
+                        --name $CONTAINER_NAME \
                         $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY@$IMAGE_DIGEST
                     '''
                 }
@@ -150,7 +154,7 @@ pipeline {
                 echo 'Removing Test Container'
 
                 sh '''
-                    docker rm -f flask-test || true
+                    docker rm -f $CONTAINER_NAME || true
                '''
         }
     }
