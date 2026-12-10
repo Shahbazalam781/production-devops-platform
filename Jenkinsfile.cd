@@ -142,7 +142,7 @@ pipeline {
             echo 'Deployment Pipeline Completed Successfully'
         }
 
-        faliure {
+        failure {
             echo 'Deployment Pipeline Failed. Check the Console Output.'
         }
 
