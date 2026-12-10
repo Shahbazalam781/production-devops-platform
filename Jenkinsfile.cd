@@ -123,12 +123,14 @@ pipeline {
         stage('Application Health Check') {
             steps {
                 echo 'Checking Application Health'
+                
                 timeout(time: 1, unit: 'MINUTES') {
+                    retry(3) {
 
-                    sh '''
-                        sleep 10
-                        curl --fail http://localhost:5000/health
-                    '''
+                        sh '''
+                            curl --fail http://localhost:5000/health
+                        '''
+                    }
                 }
             }
         }
