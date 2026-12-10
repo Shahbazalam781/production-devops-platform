@@ -1,7 +1,7 @@
 pipeline {
     agent any
 
-    environmet {
+    environment {
         CONTAINER_NAME = "${params.ENVIRONMENT == 'production' ? 'flask-production' : 'flask-staging'}"
     }
 
