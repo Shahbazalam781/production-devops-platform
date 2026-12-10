@@ -128,7 +128,7 @@ pipeline {
                     retry(3) {
 
                         sh '''
-                            curl --fail http://localhost:5000/health
+                            curl --fail http://localhost:5000/invalid
                         '''
                     }
                 }
@@ -137,6 +137,15 @@ pipeline {
     }
     
     post {
+
+        success {
+            echo 'Deployment Pipeline Completed Successfully'
+        }
+
+        faliure {
+            echo 'Deployment Pipeline Failed. Check the Console Output.'
+        }
+
         always {
                 echo 'Removing Test Container'
 
