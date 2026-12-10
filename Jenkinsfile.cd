@@ -51,6 +51,27 @@ pipeline {
                 }
             }
         }
+
+        stage('Production Approval') {
+            when {
+                expression {
+                    params.ENVIRONMENT == 'production'
+                }
+            }
+
+            input {
+                message 'Do you approve deployment to PRODUCTION?'
+                ok 'Approve Production'
+                submitter 'admin'
+                submitterParameter 'APPROVED_BY'
+            }
+
+            steps {
+                echo "Production Deployment Approved by ${APPROVED_BY}"
+            }
+        }
+ 
+
         stage('Verify Docker') {
             steps {
                 echo 'Checking Docker Version'
