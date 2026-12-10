@@ -128,7 +128,7 @@ pipeline {
                     retry(3) {
 
                         sh '''
-                            curl --fail http://localhost:5000/invalid
+                            curl --fail http://localhost:5000/health
                         '''
                     }
                 }
