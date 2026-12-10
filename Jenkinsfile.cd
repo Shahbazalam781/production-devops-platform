@@ -52,6 +52,7 @@ pipeline {
             }
         }
 
+
         stage('Production Approval') {
             when {
                 expression {
@@ -62,17 +63,17 @@ pipeline {
             steps {
                 script {
                     def approver = input(
-                        message: 'Do You Approve Deployment to PRODUCTION?'
-                        ok: 'Approve Production'
-                        submitter: 'admin'
-                        submitParameter: 'APPROVED_BY'
+                        message: 'Do you approve deployment to PRODUCTION?',
+                        ok: 'Approve Production',
+                        submitter: 'admin',
+                        submitterParameter: 'APPROVED_BY'
                     )
-                    echo "Production Deployment Approved by ${APPROVED_BY}"
-                    
+
+                    echo "Production Deployment Approved by ${approver}"
                 }
             }
-            
         }
+
  
 
         stage('Verify Docker') {
