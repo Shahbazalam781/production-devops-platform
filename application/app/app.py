@@ -12,7 +12,7 @@ def home():
     return jsonify({
         "application": APP_NAME,
         "version": APP_VERSION,
-        "message": "Welcome to our DevOps CI/CD project!",
+        "message": "Welcome to our DevOps CI/CD project!!!",
         "status": "running"
     })
 
