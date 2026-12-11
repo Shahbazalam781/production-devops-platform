@@ -169,10 +169,36 @@ pipeline {
 
         success {
             echo 'Deployment Pipeline Completed Successfully'
+
+            emailext(
+                subject: "SUCCESS: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                body: """
+                    <h2>Deployment Successful</h2>
+                    <p>Job: ${env.JOB_NAME}</p>
+                    <p>Build Number: ${env.BUILD_NUMBER}</p>
+                    <p>Environment: ${params.ENVIRONMENT}</p>
+                    <p>Build URL: <a href="${env.BUILD_URL}">${env.BUILD_URL}</a></p>
+                """,
+                to: 'shahbazalam781@gmail.com'
+            )
         }
 
         failure {
             echo 'Deployment Pipeline Failed. Check the Console Output.'
+
+            emailext(
+                subject: "FAILURE: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                body: """
+                    <h2>Deployment Failed</h2>
+                    <p>Job: ${env.JOB_NAME}</p>
+                    <p>Build Number: ${env.BUILD_NUMBER}</p>
+                    <p>Build Number: ${env.ENVIRONMENT}</p>
+                    <p>Build URL: <a href="${env.BUILD_URL}">${env.BUILD_URL}</a></p>
+                    <p>Please Check the Jenkins Console Output</p>
+                """,
+                to: 'shahbazalam781@gmail.com'
+            )
+
         }
 
         always {
