@@ -165,6 +165,7 @@ pipeline {
         }
     }
     
+    
     post {
 
         success {
@@ -186,27 +187,29 @@ pipeline {
         failure {
             echo 'Deployment Pipeline Failed. Check the Console Output.'
 
+            echo 'Removing Failed Deployment Container'
+
+            sh '''
+                docker rm -f $CONTAINER_NAME || true
+            '''
+
             emailext(
                 subject: "FAILURE: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
                 body: """
                     <h2>Deployment Failed</h2>
                     <p>Job: ${env.JOB_NAME}</p>
                     <p>Build Number: ${env.BUILD_NUMBER}</p>
-                    <p>Build Number: ${env.ENVIRONMENT}</p>
+                    <p>Environment: ${params.ENVIRONMENT}</p>
                     <p>Build URL: <a href="${env.BUILD_URL}">${env.BUILD_URL}</a></p>
-                    <p>Please Check the Jenkins Console Output</p>
+                    <p>Please check the Jenkins Console Output.</p>
                 """,
                 to: 'shahbazalam781@gmail.com'
             )
-
         }
 
         always {
-                echo 'Removing Test Container'
-
-                sh '''
-                    docker rm -f $CONTAINER_NAME || true
-               '''
+            echo 'Deployment Pipeline Execution Finished'
         }
     }
+
 }
