@@ -21,7 +21,7 @@ spec:
     spec:
       serviceAccountName: {{ .Values.serviceAccount.name }}
 
-        imagePullSecrets:
+      imagePullSecrets:
         - name: ecr-registry-secret
 
       containers:
