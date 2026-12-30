@@ -4,7 +4,7 @@ pipeline {
     environment {
     HELM_RELEASE = "${params.ENVIRONMENT == 'production' ? 'flask-test' : 'flask-staging'}"
     K8S_NAMESPACE = "${params.ENVIRONMENT == 'production' ? 'production-devops' : 'staging-devops'}"
-    VALUES_FILE = "${params.ENVIRONMENT == 'production' ? 'values-prod.yaml' : 'values-staging.yaml'}"
+    VALUES_FILE = "${params.ENVIRONMENT == 'production' ? 'values-production.yaml' : 'values-staging.yaml'}"
     KUBECONFIG = '/var/lib/jenkins/.kube-config'
     }
 
@@ -220,12 +220,6 @@ pipeline {
 
         failure {
             echo 'Deployment Pipeline Failed. Check the Console Output.'
-
-            echo 'Removing Failed Deployment Container'
-
-            sh '''
-                docker rm -f $CONTAINER_NAME || true
-            '''
 
             emailext(
                 subject: "FAILURE: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
