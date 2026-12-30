@@ -2,7 +2,10 @@ pipeline {
     agent any
 
     environment {
-        CONTAINER_NAME = "${params.ENVIRONMENT == 'production' ? 'flask-production' : 'flask-staging'}"
+    HELM_RELEASE = "${params.ENVIRONMENT == 'production' ? 'flask-test' : 'flask-staging'}"
+    K8S_NAMESPACE = "${params.ENVIRONMENT == 'production' ? 'production-devops' : 'staging-devops'}"
+    VALUES_FILE = "${params.ENVIRONMENT == 'production' ? 'values-prod.yaml' : 'values-staging.yaml'}"
+    KUBECONFIG = '/var/lib/jenkins/.kube-config'
     }
 
     options {
@@ -76,78 +79,107 @@ pipeline {
 
  
 
-        stage('Verify Docker') {
+        stage('Verify Kubernetes') {
             steps {
-                echo 'Checking Docker Version'
-                sh 'docker --version'
-                sh  'docker info'
+                echo 'Checking Kubernetes connectivity'
+                sh 'kubectl cluster-info'
+                sh 'kubectl get nodes'
+            }
+        }
+
+        stage('Deploy with Helm')
+        steps {
+            echo "Deploying ${params.IMAGE_DIGEST} using Helm"
+
+            WithEnv(["IMAGE_DIGEST=${params.IMAGE_DIGEST}"]) {
+                sh '''
+                    helm upgrade --install "$HELM_RELEASE" \
+                    ./helm/production-devops-platform \
+                    --namespace "$K8S_NAMESPACE" \
+                    --values "./helm/production-devops-platform/environments/$VALUES_FILE" \
+                    --set image.repository="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY" \
+                    --set image.digest="$IMAGE_DIGEST" \
+                    --set image.pullPolicy=IfNotPresent \
+                    --wait \
+                    --timeout 5m
+                '''
             }
         }
 
         stage('Authentication With Amazon ECR') {
             steps {
-                echo 'Authenticating Docker With Amazon ECR'
-
-                sh '''
-                    aws ecr get-login-password \
-                    --region $AWS_REGION | docker login \
-                    --username AWS \
-                    --password-stdin \
-                    $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
-                '''
-            }
-        }
-
-        stage('Pull Docker Image from ECR') {
-            steps {
-                echo 'Pulling Docker Image from Amazon ECR'
-
-                withEnv(["IMAGE_DIGEST=${params.IMAGE_DIGEST}"]) {
-
+                withCredentials([usernamePassword(
+                    credentialsId: 'aws-ecr-credentials',
+                    usernameVariable: 'AWS_ACCESS_KEY_ID',
+                    passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+                )]) {
                     sh '''
-                       docker pull \
-                       $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY@$IMAGE_DIGEST
+                        export AWS_DEFAULT_REGION="$AWS_REGION"
+
+                        echo "Verifying AWS identity..."
+                        aws sts get-caller-identity
+
+                        echo "Authenticating Docker with Amazon ECR..."
+                        aws ecr get-login-password \
+                            --region "$AWS_REGION" | docker login \
+                            --username AWS \
+                            --password-stdin \
+                            "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
                     '''
                 }
             }
         }
 
-        stage('Verify Pulled Image') {
-            steps {
-                echo 'Verifying Downloaded Docker Image'
+        // stage('Pull Docker Image from ECR') {
+        //     steps {
+        //         echo 'Pulling Docker Image from Amazon ECR'
 
-                withEnv(["IMAGE_DIGEST=${params.IMAGE_DIGEST}"]) {
-                    sh '''
-                        docker image inspect \
-                        $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY@$IMAGE_DIGEST
-                    '''
-                }
-            }
-        }
+        //         withEnv(["IMAGE_DIGEST=${params.IMAGE_DIGEST}"]) {
 
-        stage('Cleanup Previous Container (if exist)') {
-            steps{
-                echo 'cleaning up previous Test COntainer if exist'
-                sh '''
-                    docker rm -f $CONTAINER_NAME || true
-                '''
-            }
-        }
+        //             sh '''
+        //                docker pull \
+        //                $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY@$IMAGE_DIGEST
+        //             '''
+        //         }
+        //     }
+        // }
 
-        stage('Run Docker Container') {
-            steps {
-                echo 'Starting Flask Application Container'
+        // stage('Verify Pulled Image') {
+        //     steps {
+        //         echo 'Verifying Downloaded Docker Image'
 
-                withEnv(["IMAGE_DIGEST=${params.IMAGE_DIGEST}"]) {
-                    sh '''
-                        docker run -d \
-                        -p 5000:5000 \
-                        --name $CONTAINER_NAME \
-                        $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY@$IMAGE_DIGEST
-                    '''
-                }
-            }
-        }
+        //         withEnv(["IMAGE_DIGEST=${params.IMAGE_DIGEST}"]) {
+        //             sh '''
+        //                 docker image inspect \
+        //                 $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY@$IMAGE_DIGEST
+        //             '''
+        //         }
+        //     }
+        // }
+
+        // stage('Cleanup Previous Container (if exist)') {
+        //     steps{
+        //         echo 'cleaning up previous Test COntainer if exist'
+        //         sh '''
+        //             docker rm -f $CONTAINER_NAME || true
+        //         '''
+        //     }
+        // }
+
+        // stage('Run Docker Container') {
+        //     steps {
+        //         echo 'Starting Flask Application Container'
+
+        //         withEnv(["IMAGE_DIGEST=${params.IMAGE_DIGEST}"]) {
+        //             sh '''
+        //                 docker run -d \
+        //                 -p 5000:5000 \
+        //                 --name $CONTAINER_NAME \
+        //                 $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY@$IMAGE_DIGEST
+        //             '''
+        //         }
+        //     }
+        // }
 
         stage('Application Health Check') {
             steps {
