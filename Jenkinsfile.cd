@@ -100,6 +100,7 @@ pipeline {
                             --set image.repository="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY" \
                             --set image.digest="$IMAGE_DIGEST" \
                             --set image.pullPolicy=IfNotPresent \
+                            --force-conflicts \
                             --wait \
                             --timeout 5m
                     '''
