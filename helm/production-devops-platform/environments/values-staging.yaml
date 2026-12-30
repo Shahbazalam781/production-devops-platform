@@ -1,0 +1,8 @@
+replicaCount: 2
+
+config:
+  APP_NAME: "Production DevOps Platform"
+  APP_ENV: "staging"
+  LOG_LEVEL: "INFO"
+ingress:
+  host: flask-staging.local

@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: flask-config
+  namespace: production-devops
+
+data:
+  APP_NAME: "Production DevOps Platform"
+  APP_ENV: "production"
+  LOG_LEVEL: "INFO"
+
+

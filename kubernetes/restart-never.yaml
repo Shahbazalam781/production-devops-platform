@@ -1,0 +1,14 @@
+apiVersion: batch/v1 
+kind: Job
+metadata: 
+  name: restart-never
+  namespace: production-devops
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: test-container
+          image: busybox:latest
+          command: ["sh", "-c", "echo 'Container Running'; sleep 10; echo 'Container Failed'; exit 1"]

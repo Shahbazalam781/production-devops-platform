@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: flask-pod
+  namespace: production-devops
+  labels:
+    app: production-devops-platform
+
+spec:
+  containers:
+    - name: flask-container
+      image: production-devops-platform:1.1.0
+      imagePullPolicy: Never
+      ports:
+        - containerPort: 5000
+          protocol: TCP

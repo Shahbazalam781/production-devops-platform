@@ -1,0 +1,8 @@
+replicaCount: 1
+
+config: 
+  APP_NAME: "Production DevOps Platform"
+  APP_ENV: "development"
+  LOG_LEVEL: "DEBUG"
+ingress:
+  host: flask-dev.local

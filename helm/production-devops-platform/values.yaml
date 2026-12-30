@@ -1,0 +1,110 @@
+replicaCount: 4
+
+image:
+  repository: production-devops-platform
+  tag: "1.3.0"
+  pullPolicy: Never
+
+containerPort: 5000
+
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+
+  capabilities:
+    drop:
+      - ALL
+  
+  seccompProfile:
+    type: RuntimeDefault
+
+resources:
+  limits:
+    cpu: "500m"
+    memory: "256Mi"
+  requests:
+    cpu: "100m"
+    memory: "128Mi"
+
+config:
+  APP_NAME: "Production DevOps Platform"
+  APP_ENV: "production"
+  LOG_LEVEL: "INFO"
+
+configMap:
+  name: flask-config
+
+serviceAccount:
+  create: true
+  name: flask-service-account
+
+secret:
+  name: flask-secret
+
+persistence:
+  enabled: true
+  existingClaim: "flask-pvc"
+  accessMode: ReadWriteOnce
+  storageClass: standard
+  size: 1Gi
+  mountPath: /app/data
+
+tmpVolume:
+  enabled: true
+  mountPath: /tmp
+
+probes:
+  startup:
+    enabled: true
+    path: /health
+    initialDelaySeconds: 0
+    periodSeconds: 5
+    timeoutSeconds: 2
+    failureThreshold: 12
+
+  readiness:
+    enabled: true
+    path: /health
+    initialDelaySeconds: 5
+    periodSeconds: 5
+    timeoutSeconds: 2
+    failureThreshold: 3
+  
+  liveness:
+    enabled: true
+    path: /health
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 2
+    failureThreshold: 3
+
+service:
+  name: flask-service
+  type: ClusterIP
+  port: 5000
+  targetPort: 5000
+  protocol: TCP
+
+ingress:
+  enabled: true
+  name: flask-ingress
+  className: nginx
+  host: flask.local
+  path: /
+  pathType: Prefix
+
+rbac:
+  create: true
+
+  role: 
+    name: flask-pod-reader
+    rules:
+      - apiGroups: [""]
+        resources: ["pods"]
+        verbs: ["get", "list", "watch"]
+
+  roleBinding: 
+    name: flask-pod-reader-binding

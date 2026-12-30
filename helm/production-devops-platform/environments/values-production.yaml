@@ -1,0 +1,6 @@
+replicaCount: 4
+
+config:
+  APP_NAME: "Production DevOps Platform"
+  APP_ENV: "production"
+  LOG_LEVEL: "WARNING"

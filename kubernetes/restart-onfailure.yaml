@@ -1,0 +1,14 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: restart-onfailure
+  namespace: production-devops
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: test-container
+          image: busybox:latest
+          command: ["sh", "-c", "echo 'Container running'; sleep 10; echo 'Container failed'; exit 1"]

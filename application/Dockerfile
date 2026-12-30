@@ -20,6 +20,16 @@ RUN pip install --no-cache-dir -r requirements.txt && \
 
 COPY app/ ./app/
 
+# we will created non-root user and grp
+RUN groupadd --gid 10001 appgroup && \
+    useradd --uid 10001 \
+    --gid 10001 --no-create-home \
+    --shell  /usr/sbin/nologin \
+    appuser &&  chown -R appuser:appgroup /app
+
+# we will run this container as non root user
+USER 10001:10001
+
 EXPOSE 5000
 
 CMD ["python", "app/app.py"]
