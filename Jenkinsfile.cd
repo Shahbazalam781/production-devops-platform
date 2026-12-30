@@ -184,15 +184,16 @@ pipeline {
 
         stage('Application Health Check') {
             steps {
-                echo 'Checking Application Health'
-                
-                timeout(time: 1, unit: 'MINUTES') {
-                    retry(3) {
+                echo 'Checking Kubernetes Application Health'
 
-                        sh '''
-                            curl --fail http://localhost:5000/health
-                        '''
-                    }
+                timeout(time: 2, unit: 'MINUTES') {
+                    sh '''
+                        kubectl rollout status deployment/flask-deployment \
+                            -n "$K8S_NAMESPACE" \
+                            --timeout=90s
+
+                        kubectl get pods -n "$K8S_NAMESPACE"
+                    '''
                 }
             }
         }
