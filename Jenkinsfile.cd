@@ -87,22 +87,23 @@ pipeline {
             }
         }
 
-        stage('Deploy with Helm')
-        steps {
-            echo "Deploying ${params.IMAGE_DIGEST} using Helm"
+        stage('Deploy with Helm') {
+            steps {
+                echo "Deploying ${params.IMAGE_DIGEST} using Helm"
 
-            WithEnv(["IMAGE_DIGEST=${params.IMAGE_DIGEST}"]) {
-                sh '''
-                    helm upgrade --install "$HELM_RELEASE" \
-                    ./helm/production-devops-platform \
-                    --namespace "$K8S_NAMESPACE" \
-                    --values "./helm/production-devops-platform/environments/$VALUES_FILE" \
-                    --set image.repository="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY" \
-                    --set image.digest="$IMAGE_DIGEST" \
-                    --set image.pullPolicy=IfNotPresent \
-                    --wait \
-                    --timeout 5m
-                '''
+                withEnv(["IMAGE_DIGEST=${params.IMAGE_DIGEST}"]) {
+                    sh '''
+                        helm upgrade --install "$HELM_RELEASE" \
+                            ./helm/production-devops-platform \
+                            --namespace "$K8S_NAMESPACE" \
+                            --values "./helm/production-devops-platform/environments/$VALUES_FILE" \
+                            --set image.repository="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY" \
+                            --set image.digest="$IMAGE_DIGEST" \
+                            --set image.pullPolicy=IfNotPresent \
+                            --wait \
+                            --timeout 5m
+                    '''
+                }
             }
         }
 
