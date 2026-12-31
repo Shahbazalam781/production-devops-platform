@@ -205,17 +205,21 @@ pipeline {
 
         stage('Application Health Check') {
             steps {
-                def healthUrl = params.ENVIRONMENT == 'production' ? 'http://flask.local/health' : 'http://flask-staging.local/health'
+                script {
+                    def healthUrl = params.ENVIRONMENT == 'production' ? 'http://flask.local/health' : 'http://flask-staging.local/health'
 
-                timeout(time: 2, unit: 'MINUTES') {
-                    retry(3) {
-                        sh '''
-                            kubectl rollout status deployment/flask-deployment \
-                                -n "$K8S_NAMESPACE" \
-                                --timeout=90s
+                    echo "Checking application health at: ${healthUrl}"
 
-                            curl --fail http://flask.local/health
-                        '''
+                    timeout(time: 2, unit: 'MINUTES') {
+                        retry(3) {
+                            sh """
+                                kubectl rollout status deployment/flask-deployment \
+                                    -n "$K8S_NAMESPACE" \
+                                    --timeout=90s
+
+                                curl --fail --show-error "${healthUrl}"
+                            """
+                        }
                     }
                 }
             }
