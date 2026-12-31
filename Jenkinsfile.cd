@@ -205,7 +205,7 @@ pipeline {
 
         stage('Application Health Check') {
             steps {
-                echo 'Checking Kubernetes Application Health'
+                def healthUrl = params.ENVIRONMENT == 'production' ? 'http://flask.local/health' : 'http://flask-staging.local/health'
 
                 timeout(time: 2, unit: 'MINUTES') {
                     retry(3) {
